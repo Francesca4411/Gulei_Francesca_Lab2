@@ -21,33 +21,59 @@ namespace Gulei_Francesca_Lab2.Pages.Books
         }
 
         public IList<Book> Book { get;set; } = default!;
+        public BookData BookD { get; set; }
+        public int BookID { get; set; }
+        public int CategoryID { get; set; }
         public SelectList AuthorsSL { get; set; }
         [BindProperty(SupportsGet = true)]
         public int? SelectedAuthorId { get; set; }
 
-        public async Task OnGetAsync()
+        public async Task OnGetAsync(int? id, int? categoryID)
         {
-            var authors = await _context.Author
-                .OrderBy(a => a.LastName).ThenBy(a => a.FirstName)
-                .ToListAsync();
+            BookD = new BookData();
 
-            AuthorsSL = new SelectList(authors, "ID", "FullName", SelectedAuthorId);
+            BookD.Books = await _context.Book
+                  .Include(b => b.Publisher)
+                  .Include(b => b.Author)
+                  .Include(b => b.BookCategories)
+                  .ThenInclude(b => b.Category)
+                  .AsNoTracking()
+                  .OrderBy(b => b.Title)
+                  .ToListAsync();
 
-            var query = _context.Book.Include(b => b.Author).Include(b => b.Publisher).AsQueryable();
-
-            if (SelectedAuthorId.HasValue)
+            if (id != null)
             {
-                query = query.Where(b => b.AuthorID == SelectedAuthorId.Value);
+                BookID = id.Value;
+                Book book = BookD.Books
+                    .Where(i => i.ID == id.Value).Single();
+                BookD.Categories = book.BookCategories.Select(s => s.Category);
             }
 
-            Book = await query.ToListAsync();
-            //Book = await _context.Book.Include(b => b.Publisher).ToListAsync();
-
-            //var authorsList = await _context.Author
-            //.OrderBy(a => a.LastName).ThenBy(a => a.FirstName)
-            //.ToListAsync();
-
-            //AuthorsSL = new SelectList(authors, "ID", "FullName");
         }
+
+        //public async Task OnGetAsync()
+        //{
+        //    var authors = await _context.Author
+        //        .OrderBy(a => a.LastName).ThenBy(a => a.FirstName)
+        //        .ToListAsync();
+
+        //    AuthorsSL = new SelectList(authors, "ID", "FullName", SelectedAuthorId);
+
+        //    var query = _context.Book.Include(b => b.Author).Include(b => b.Publisher).AsQueryable();
+
+        //    if (SelectedAuthorId.HasValue)
+        //    {
+        //        query = query.Where(b => b.AuthorID == SelectedAuthorId.Value);
+        //    }
+
+        //    Book = await query.ToListAsync();
+        //    //Book = await _context.Book.Include(b => b.Publisher).ToListAsync();
+
+        //    //var authorsList = await _context.Author
+        //    //.OrderBy(a => a.LastName).ThenBy(a => a.FirstName)
+        //    //.ToListAsync();
+
+        //    //AuthorsSL = new SelectList(authors, "ID", "FullName");
+        //}
     }
 }
