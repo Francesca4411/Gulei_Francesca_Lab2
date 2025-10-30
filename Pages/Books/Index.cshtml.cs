@@ -27,10 +27,19 @@ namespace Gulei_Francesca_Lab2.Pages.Books
         public SelectList AuthorsSL { get; set; }
         [BindProperty(SupportsGet = true)]
         public int? SelectedAuthorId { get; set; }
+        public string TitleSort { get; set; }
+        public string AuthorSort { get; set; }
+        public string CurrentFilter { get; set; }
 
-        public async Task OnGetAsync(int? id, int? categoryID)
+
+        public async Task OnGetAsync(int? id, int? categoryID, string sortOrder, string searchString)
         {
             BookD = new BookData();
+
+            TitleSort = String.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+            AuthorSort = sortOrder == "author" ? "author_desc" : "author";
+
+            CurrentFilter = searchString;
 
             BookD.Books = await _context.Book
                   .Include(b => b.Publisher)
@@ -41,6 +50,11 @@ namespace Gulei_Francesca_Lab2.Pages.Books
                   .OrderBy(b => b.Title)
                   .ToListAsync();
 
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                BookD.Books = BookD.Books.Where(s => s.Author.FirstName.Contains(searchString) || s.Author.LastName.Contains(searchString) || s.Title.Contains(searchString));
+            }
+
             if (id != null)
             {
                 BookID = id.Value;
@@ -48,32 +62,22 @@ namespace Gulei_Francesca_Lab2.Pages.Books
                     .Where(i => i.ID == id.Value).Single();
                 BookD.Categories = book.BookCategories.Select(s => s.Category);
             }
+            switch (sortOrder)
+            {
+                case "title_desc":
+                    BookD.Books = BookD.Books.OrderByDescending(s => s.Title);
+                    break;
+                case "author_desc":
+                    BookD.Books = BookD.Books.OrderByDescending(s => s.Author.FullName);
+                    break;
+                case "author":
+                    BookD.Books = BookD.Books.OrderBy(s => s.Author.FullName);
+                    break;
+                default:
+                    BookD.Books = BookD.Books.OrderBy(s => s.Title);
+                    break;
+            }
+        }  
 
-        }
-
-        //public async Task OnGetAsync()
-        //{
-        //    var authors = await _context.Author
-        //        .OrderBy(a => a.LastName).ThenBy(a => a.FirstName)
-        //        .ToListAsync();
-
-        //    AuthorsSL = new SelectList(authors, "ID", "FullName", SelectedAuthorId);
-
-        //    var query = _context.Book.Include(b => b.Author).Include(b => b.Publisher).AsQueryable();
-
-        //    if (SelectedAuthorId.HasValue)
-        //    {
-        //        query = query.Where(b => b.AuthorID == SelectedAuthorId.Value);
-        //    }
-
-        //    Book = await query.ToListAsync();
-        //    //Book = await _context.Book.Include(b => b.Publisher).ToListAsync();
-
-        //    //var authorsList = await _context.Author
-        //    //.OrderBy(a => a.LastName).ThenBy(a => a.FirstName)
-        //    //.ToListAsync();
-
-        //    //AuthorsSL = new SelectList(authors, "ID", "FullName");
-        //}
     }
-}
+ }
