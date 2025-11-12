@@ -1,4 +1,6 @@
-﻿namespace Gulei_Francesca_Lab2.Models
+﻿using Microsoft.AspNetCore.Authorization;
+
+namespace Gulei_Francesca_Lab2.Models
 {
     public class Publisher
     {

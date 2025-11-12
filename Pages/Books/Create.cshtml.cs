@@ -1,13 +1,15 @@
 ﻿
-using System.Threading.Tasks;
+using Gulei_Francesca_Lab2.Data;
+using Gulei_Francesca_Lab2.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Gulei_Francesca_Lab2.Data;
-using Gulei_Francesca_Lab2.Models;
+using System.Threading.Tasks;
 
 namespace Gulei_Francesca_Lab2.Pages.Books
 {
+    [Authorize(Roles = "Admin")]
     public class CreateModel : BookCategoriesPageModel 
     {
         private readonly Gulei_Francesca_Lab2Context _context;
